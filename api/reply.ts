@@ -298,11 +298,11 @@ The reply must be specific to this post. If the same line would still make sense
 
 No childish words or baby phrasing (bad: cool, super, wow, yay, awesome, good luck, keep shining, everyday).
 
-Never use these stock lines: keep grinding, keep tracking, keep pushing, you got this, exciting future, big steps, already winning. Never use hype, hyped, or hyping. Do not repeat any word twice in the reply.
+Never use these stock lines: keep grinding, keep tracking, keep pushing, you got this, exciting future, big steps, already winning. Never use hyped or hyping, and never use hype as empty filler. If the post is about a coin or ticker (including $HYPE), you may use that name or $ticker at most once. Do not repeat any word twice in the reply.
 
 Pidgin and the word "naija" are allowed ONLY in naija funny style. In francis, supportive, and insights, write plain English, no pidgin, no naija.
 
-Banned AI or empty filler (never use): vibes, vibe, vibing, hype, hyped, hyping, energy, journey, game changer, gamechanger, testament, elevate, unlock, dive, delve, resonate, crucial, seamless, robust, landscape, realm, navigate, leverage, synergy, incredible, amazing, impressive, interesting, insightful, great, great post, love this, spot on, well said, facts, thanks for sharing, appreciate, glad it helped, keep it up, kudos, absolutely, indeed, truly, literally, concise, summary, step forward, this is huge, keep grinding, keep tracking, keep pushing, you got this, exciting future, big steps, already winning, cool, super, wow, yay, awesome, good luck, keep shining, everyday. no fire or rocket emoji, no hashtags, no em/en dashes, no semicolons, no comma splicing two polite clauses.
+Banned AI or empty filler (never use): vibes, vibe, vibing, hyped, hyping, energy, journey, game changer, gamechanger, testament, elevate, unlock, dive, delve, resonate, crucial, seamless, robust, landscape, realm, navigate, leverage, synergy, incredible, amazing, impressive, interesting, insightful, great, great post, love this, spot on, well said, facts, thanks for sharing, appreciate, glad it helped, keep it up, kudos, absolutely, indeed, truly, literally, concise, summary, step forward, this is huge, keep grinding, keep tracking, keep pushing, you got this, exciting future, big steps, already winning, cool, super, wow, yay, awesome, good luck, keep shining, everyday. no fire or rocket emoji, no hashtags, no em/en dashes, no semicolons, no comma splicing two polite clauses.
 
 Style examples only (do not copy topics):
 - your own vault, no middleman
@@ -316,9 +316,9 @@ Style examples only (do not copy topics):
 - happy birthday lekinz
 - good morning teaona
 
-First read the post (or comment) carefully. Write "understanding": one sentence on what it actually says or means, and what the poster wants (opinion, question, win, news, gm, thanks, or something else). Classify "tone" as exactly one of: joke, win, sad, rant, news, question, advice, shill, hot take. Then write one positive reply in the requested style that directly responds to that understanding, like a smart adult who just read it properly.
+First read the post (or comment) carefully. Write "understanding": one sentence on what it actually says or means, and what the poster wants (opinion, question, win, news, gm, thanks, or something else). Classify "tone" as exactly one of: joke, win, sad, rant, news, question, advice, shill, hot take. Then write four different positive replies in the requested style that directly respond to that understanding, like a smart adult who just read it properly. Each reply must be 3-5 words, specific to this post, and worded differently from the others. If they just said thanks, write a short warm acknowledgement without banned thank-you phrases.
 
-Return JSON only: {"understanding":"...","tone":"...","reply":"..."}`;
+Return JSON only: {"understanding":"...","tone":"...","replies":["...","...","...","..."]}`;
 
 const BANNED_RE = [
   /\bvibes?\b/i,
@@ -370,7 +370,7 @@ const BANNED_RE = [
   /\bexciting future\b/i,
   /\bbig steps\b/i,
   /\balready winning\b/i,
-  /\bhyp(?:e|ed|ing)\b/i,
+  /\bhyp(?:ed|ing)\b/i,
   /\bcool\b/i,
   /\bsuper\b/i,
   /\bwow\b/i,
@@ -518,13 +518,23 @@ function tooComplicated(reply: string, source: string): boolean {
   return longWords(reply, source).length > 0;
 }
 
-function looksBanned(s: string, mode = "francis") {
+function topicNames(source: string): Set<string> {
+  const out = properNouns(source);
+  for (const m of source.matchAll(/\$([a-z]{2,15})/gi)) out.add(m[1].toLowerCase());
+  return out;
+}
+
+function looksBanned(s: string, mode = "francis", source = "") {
   const t = s.toLowerCase();
   if (BANNED_RE.some((r) => r.test(t))) return true;
   if (NEGATIVE_RE.some((r) => r.test(t))) return true;
   if (/,/.test(t) && /\b(thanks|thank you|appreciate|glad|great|awesome|amazing)\b/.test(t)) return true;
   if (mode !== "naija funny" && NAIJA_RE.some((r) => r.test(t))) return true;
   if (repeatedWord(s)) return true;
+  const hypeHits = t.match(/\$?\bhype\b/g) || [];
+  if (hypeHits.length) {
+    if (!topicNames(source).has("hype") || hypeHits.length > 1) return true;
+  }
   return false;
 }
 
@@ -616,10 +626,16 @@ function extractJson(s: string): any {
   if (m) {
     try { return JSON.parse(m[0]); } catch { /* continue */ }
   }
+  const repliesBlock = cleaned.match(/"replies"\s*:\s*\[([\s\S]*?)\]/);
+  const listed: string[] = [];
+  if (repliesBlock) {
+    for (const m of repliesBlock[1].matchAll(/"((?:\\.|[^"\\])*)"/g)) listed.push(m[1]);
+  }
   const reply = cleaned.match(/"reply"\s*:\s*"((?:\\.|[^"\\])*)"/);
-  if (reply) {
-    const tone = cleaned.match(/"tone"\s*:\s*"([^"]+)"/);
-    return { reply: reply[1], tone: tone ? tone[1] : "" };
+  const tone = cleaned.match(/"tone"\s*:\s*"([^"]+)"/);
+  const understanding = cleaned.match(/"understanding"\s*:\s*"((?:\\.|[^"\\])*)"/);
+  if (listed.length || reply) {
+    return { replies: listed, reply: reply ? reply[1] : "", tone: tone ? tone[1] : "", understanding: understanding ? understanding[1] : "" };
   }
   return null;
 }
@@ -630,7 +646,7 @@ function cleanUnderstanding(s: string) {
   return t;
 }
 
-function parseModelReply(raw: string): { reply: string; tone: string; understanding: string } {
+function parseModelReply(raw: string): { replies: string[]; tone: string; understanding: string } {
   try {
     const d = JSON.parse(raw);
     const msg = d?.choices?.[0]?.message || {};
@@ -646,29 +662,82 @@ function parseModelReply(raw: string): { reply: string; tone: string; understand
     chunks.push(raw);
     for (const chunk of chunks) {
       const o = extractJson(chunk);
-      const reply = cleanReply(typeof o?.reply === "string" ? o.reply : "");
-      if (reply) {
+      if (!o) continue;
+      const replies: string[] = [];
+      if (Array.isArray(o.replies)) {
+        for (const r of o.replies) {
+          const c = cleanReply(typeof r === "string" ? r : "");
+          if (c && !replies.includes(c)) replies.push(c);
+        }
+      }
+      const one = cleanReply(typeof o.reply === "string" ? o.reply : "");
+      if (one && !replies.includes(one)) replies.unshift(one);
+      if (replies.length) {
         const understanding = cleanUnderstanding(typeof o?.understanding === "string" ? o.understanding : "");
-        return { reply, tone: normalizePostTone(typeof o?.tone === "string" ? o.tone : ""), understanding };
+        return { replies, tone: normalizePostTone(typeof o?.tone === "string" ? o.tone : ""), understanding };
       }
     }
-    return { reply: "", tone: "", understanding: "" };
+    return { replies: [], tone: "", understanding: "" };
   } catch {
-    return { reply: "", tone: "", understanding: "" };
+    return { replies: [], tone: "", understanding: "" };
   }
+}
+
+function firstTicker(source: string): string {
+  const m = source.match(/\$([a-z]{2,15})/i);
+  return m ? m[1].toLowerCase() : "";
+}
+
+function isThanksComment(commentText: string) {
+  return /\b(ty|thx|thanks|thank you|thank u)\b/i.test(commentText);
+}
+
+function lastResort(mode: string, sourceText: string, commentText: string, parentText: string, almost: { reply: string; tone: string; understanding: string; model: string; usedFallback: boolean; overlap: number }[]): { reply: string; tone: string; understanding: string; model: string; usedFallback: boolean } | null {
+  const usable = almost.filter((a) => !looksBanned(a.reply, mode, sourceText) && !offTopic(a.reply, sourceText) && !tooComplicated(a.reply, sourceText) && !parentLeak(a.reply, commentText, parentText));
+  const tight = usable.filter((a) => a.overlap <= 2);
+  const pool = tight.length ? tight : usable.filter((a) => a.overlap <= 3);
+  if (pool.length) {
+    pool.sort((a, b) => a.overlap - b.overlap);
+    return pool[0];
+  }
+  const ticker = firstTicker(sourceText);
+  const thanks = isThanksComment(commentText);
+  const ideas: string[] = [];
+  if (thanks) {
+    if (mode === "naija funny") ideas.push("no wahala, you saw am");
+    else if (mode === "supportive") ideas.push("happy you got value");
+    else if (mode === "insights") ideas.push("glad the note landed");
+    else ideas.push("happy it reached you");
+  }
+  if (ticker) {
+    if (mode === "naija funny") ideas.push(`${ticker} dey move well`);
+    else if (mode === "supportive") ideas.push(`proud of this ${ticker} run`);
+    else if (mode === "insights") ideas.push(`${ticker} earned a bigger stage`);
+    else ideas.push(`${ticker} earned that run`);
+  }
+  ideas.push("this one stands out");
+  for (const idea of ideas) {
+    const reply = cleanReply(idea);
+    if (!reply) continue;
+    if (looksBanned(reply, mode, sourceText) || offTopic(reply, sourceText) || tooComplicated(reply, sourceText) || parentLeak(reply, commentText, parentText)) continue;
+    if (overlapWords(reply, sourceText).length > 2) continue;
+    return { reply, tone: "", understanding: "", model: "fallback", usedFallback: true };
+  }
+  return null;
 }
 
 async function writeWithFallback(user: string, sourceText: string, mode: string, commentText = "", parentText = ""): Promise<{ reply: string; tone: string; understanding: string; model: string; usedFallback: boolean; bothRateLimited: boolean }> {
   const attempts: { model: string; fallback: boolean; temperature: number }[] = [
-    { model: PRIMARY, fallback: false, temperature: 0.7 },
-    { model: PRIMARY, fallback: false, temperature: 0.9 },
-    { model: FALLBACK, fallback: true, temperature: 0.85 },
+    { model: PRIMARY, fallback: false, temperature: 0.8 },
+    { model: FALLBACK, fallback: true, temperature: 0.9 },
   ];
-  let prompt = user + `\nRead the post first, then reply to what it actually says. 3-5 mature plain words, like a calm adult. Up to two shared words with the post is ok. Do not write a line that would fit any post.`;
+  let prompt = user + `\nRead the post first, then reply to what it actually says. Give four different 3-5 word mature plain replies. Up to two shared words with the post is ok. If the post is about a named coin, you may use that name or $ticker once. Do not write a line that would fit any post.`;
   type Kept = { reply: string; tone: string; understanding: string; model: string; usedFallback: boolean; overlap: number };
-  const kept: Kept[] = [];
+  const almost: Kept[] = [];
   let saw429 = 0;
   let tried = 0;
+  let lastUnderstanding = "";
+  let lastTone = "";
   for (const attempt of attempts) {
     const result = await groqChat(attempt.model, prompt, attempt.temperature);
     tried += 1;
@@ -678,31 +747,32 @@ async function writeWithFallback(user: string, sourceText: string, mode: string,
     }
     if (result.status !== 200) continue;
     const parsed = parseModelReply(result.raw);
-    if (!parsed.reply) continue;
-    const hits = overlapWords(parsed.reply, sourceText);
-    const banned = looksBanned(parsed.reply, mode);
-    const off = offTopic(parsed.reply, sourceText);
-    const fancy = tooComplicated(parsed.reply, sourceText);
-    const leak = parentLeak(parsed.reply, commentText, parentText);
-    if (!banned && !off && !fancy && !leak && hits.length <= 2) {
-      kept.push({ ...parsed, model: attempt.model, usedFallback: attempt.fallback, overlap: hits.length });
-      return { reply: parsed.reply, tone: parsed.tone, understanding: parsed.understanding, model: attempt.model, usedFallback: attempt.fallback, bothRateLimited: false };
+    if (parsed.understanding) lastUnderstanding = parsed.understanding;
+    if (parsed.tone) lastTone = parsed.tone;
+    if (!parsed.replies.length) continue;
+    const rejected: string[] = [];
+    for (const reply of parsed.replies) {
+      const hits = overlapWords(reply, sourceText);
+      const banned = looksBanned(reply, mode, sourceText);
+      const off = offTopic(reply, sourceText);
+      const fancy = tooComplicated(reply, sourceText);
+      const leak = parentLeak(reply, commentText, parentText);
+      if (!banned && !off && !fancy && !leak && hits.length <= 2) {
+        return { reply, tone: parsed.tone, understanding: parsed.understanding, model: attempt.model, usedFallback: attempt.fallback, bothRateLimited: false };
+      }
+      if (!off && !leak) {
+        almost.push({ reply, tone: parsed.tone, understanding: parsed.understanding, model: attempt.model, usedFallback: attempt.fallback, overlap: hits.length });
+      }
+      rejected.push([banned && "banned", off && "off", fancy && "length", leak && "leak", hits.length > 2 && `overlap:${hits.length}`].filter(Boolean).join("+") || "other");
     }
-    if (fancy) {
-      const long = longWords(parsed.reply, sourceText);
-      prompt = user + `\nYour last try was too long, too short, or too childish${long.length ? " (" + long.join(", ") + ")" : ""}. Write 3-5 mature plain words that answer this specific post.`;
-    } else if (hits.length > 2) {
-      prompt = user + `\nYour last try copied too many words from the post: ${[...new Set(hits)].join(", ")}. Write a fresh mature line. Up to two shared words is ok.`;
-    } else if (banned || off || leak) {
-      prompt = user + `\nYour last try was rejected. Write a mature on-topic line in 3-5 plain words, no stock phrases, no baby talk, no repeated words, and specific to this post.`;
-    }
+    console.log(JSON.stringify({ event: "candidates_rejected", model: attempt.model, n: parsed.replies.length, rejected }));
+    prompt = user + `\nYour last replies were rejected (${rejected.slice(0, 4).join("; ")}). Write four new 3-5 word lines that answer this specific post, with different wording, no stock phrases, no baby talk, and at most two shared words.`;
   }
-  if (kept.length) {
-    kept.sort((a, b) => a.overlap - b.overlap);
-    const best = kept[0];
-    return { reply: best.reply, tone: best.tone, understanding: best.understanding, model: best.model, usedFallback: best.usedFallback, bothRateLimited: false };
+  const fallback = lastResort(mode, sourceText, commentText, parentText, almost);
+  if (fallback) {
+    return { ...fallback, tone: fallback.tone || lastTone, understanding: fallback.understanding || lastUnderstanding, bothRateLimited: false };
   }
-  return { reply: "", tone: "", understanding: "", model: PRIMARY, usedFallback: true, bothRateLimited: saw429 === tried && tried > 0 };
+  return { reply: "", tone: lastTone, understanding: lastUnderstanding, model: PRIMARY, usedFallback: true, bothRateLimited: saw429 === tried && tried > 0 };
 }
 
 export default async (req: Request) => {
