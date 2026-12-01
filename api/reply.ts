@@ -267,13 +267,13 @@ function normalizePostTone(raw: string) {
 function toneHint(mode: string) {
   switch (mode) {
     case "supportive":
-      return "style: supportive. warm adult encouragement that only fits this post, 3-5 plain words. cheer the poster about what they actually said. no pidgin, no naija, no sarcasm, no baby talk.";
+      return "style: supportive. one complete 3-5 word sentence with a subject and a verb, warm adult encouragement that only fits this post. cheer the poster about what they actually said. no pidgin, no naija, no sarcasm, no baby talk, no headlines or fragments.";
     case "insights":
-      return "style: insights. a short mature takeaway from having actually read the post, still grounded only in that post, no new facts or numbers. 3-5 plain words. no pidgin, no naija.";
+      return "style: insights. one complete 3-5 word sentence with a subject and a verb, a short mature takeaway from having actually read the post, still grounded only in that post, no new facts or numbers. no pidgin, no naija, no headlines or fragments.";
     case "naija funny":
-      return "style: naija funny. mature nigerian pidgin humor, positive and on-topic, never mocking or childish. 3-5 words. a funny angle that only fits this post, not a recap.";
+      return "style: naija funny. one complete 3-5 word sentence with a subject and a verb, mature nigerian pidgin humor, positive and on-topic, never mocking or childish. a funny angle that only fits this post, not a recap or a headline.";
     default:
-      return "style: francis. dry deadpan, mature, thoughtful, like a calm grown man on crypto/X. 3-5 plain words that answer what this post actually says. no pidgin, no naija, no sarcasm, no doom, no baby talk.";
+      return "style: francis. one complete 3-5 word sentence with a subject and a verb, dry deadpan, mature, thoughtful, like a calm grown man on crypto/X, answering what this post actually says. no pidgin, no naija, no sarcasm, no doom, no baby talk, no headlines or fragments.";
   }
 }
 
@@ -288,7 +288,10 @@ Stay on topic:
 - Never introduce topics, coins, numbers, names, or details that are not already in the post (or parent, as background).
 - The style examples below are for STYLE only. Never reuse their topics or wording unless the current post is about that.
 
-Voice: all lowercase, casual, human, 3-5 words, one line, no period, no hashtags, no brackets, no questions. Write like a calm grown man: mature, thoughtful, plain everyday words, no jargon, no baby talk. abbreviations, dropped words, lol, nah, fr, bro, ngl are fine. 😭 is rare. never invent facts or numbers. never beg for follows. never just agree.
+Voice: all lowercase, casual, human, 3-5 words, one line, no period, no hashtags, no brackets, no questions. Write a complete natural sentence a person would actually say, with a subject and a verb (or a contraction). Not a headline, caption, or cut fragment. Write like a calm grown man: mature, thoughtful, plain everyday words, no jargon, no baby talk. abbreviations, dropped words, lol, nah, fr, bro, ngl are fine. 😭 is rare. never invent facts or numbers. never typo a coin or name from the post. never beg for follows. never just agree.
+
+Good sentences: this growth is really solid / glad this helped you today / etf money is moving fast / this coin don japa well (naija funny only)
+Bad fragments: significant shift noted / from dex to etf / watching fund dynamics / ibits dominance is clear / noted the outflow trend
 
 Always read the post before you reply. The reply must directly answer your understanding of what the post says and what the poster wants. If the post asks a question, answer it.
 
@@ -316,7 +319,7 @@ Style examples only (do not copy topics):
 - happy birthday lekinz
 - good morning teaona
 
-First read the post (or comment) carefully. Write "understanding": one sentence on what it actually says or means, and what the poster wants (opinion, question, win, news, gm, thanks, or something else). Classify "tone" as exactly one of: joke, win, sad, rant, news, question, advice, shill, hot take. Then write four different positive replies in the requested style that directly respond to that understanding, like a smart adult who just read it properly. Each reply must be 3-5 words, specific to this post, and worded differently from the others. If they just said thanks, write a short warm acknowledgement without banned thank-you phrases.
+First read the post (or comment) carefully. Write "understanding": one sentence on what it actually says or means, and what the poster wants (opinion, question, win, news, gm, thanks, or something else). Classify "tone" as exactly one of: joke, win, sad, rant, news, question, advice, shill, hot take. Then write four different positive replies in the requested style that directly respond to that understanding, like a smart adult who just read it properly. Each reply must be one complete 3-5 word sentence with a subject and a verb, specific to this post, and worded differently from the others. No headlines or fragments. If they just said thanks, write a short warm acknowledgement without banned thank-you phrases.
 
 Return JSON only: {"understanding":"...","tone":"...","replies":["...","...","...","..."]}`;
 
@@ -518,6 +521,112 @@ function tooComplicated(reply: string, source: string): boolean {
   return longWords(reply, source).length > 0;
 }
 
+const LIGHT_VERBS = new Set([
+  "is","are","was","were","am","be","been","being","has","have","had","do","does","did",
+  "will","would","can","could","should","may","might","must","shall",
+  "get","gets","got","go","goes","gone","went","come","comes","came",
+  "make","makes","made","take","takes","took","see","sees","saw",
+  "say","says","said","know","knows","think","thinks","thought",
+  "feel","feels","look","looks","seem","seems","keep","keeps","kept",
+  "stay","stays","move","moves","moved","moving","run","runs","ran",
+  "help","helps","helped","earn","earns","earned","sit","sits","sat",
+  "stand","stands","need","needs","want","wants","let","lets",
+  "put","puts","give","gives","gave","show","shows","showed",
+  "work","works","worked","grow","grows","grew","grown",
+  "join","joins","joined","launch","launches","launched",
+  "hit","hits","beat","beats","win","wins","won",
+  "hold","holds","held","leave","leaves","left",
+  "start","starts","started","stop","stops","stopped",
+  "turn","turns","turned","pull","pulls","pulled",
+  "push","pushes","pushed","bring","brings","brought",
+  "find","finds","found","land","lands","landed",
+  "reach","reaches","reached","mean","means","meant",
+  "save","saves","saved","pay","pays","paid",
+  "buy","buys","bought","sell","sells","sold",
+  "rise","rises","rose","fall","falls","fell","fallen",
+  "don","dey","wan","fit","japa","comot","chop","na",
+  "enjoy","enjoys","enjoyed","remain","remains","became","become","becomes",
+  "follow","follows","followed","lead","leads","led","spread","spreads",
+  "im","youre","hes","shes","its","theyre","thats","theres","heres",
+  "ive","youve","weve","theyve","ill","youll","theyll",
+  "dont","doesnt","didnt","cant","wont","isnt","arent","wasnt","werent",
+  "aint","gonna","wanna","gotta",
+]);
+
+const AUX_VERBS = new Set([
+  "is","are","was","were","am","be","been","being","has","have","had","do","does","did",
+  "will","would","can","could","should","may","might","must","shall","don","dey","wan","fit","na",
+  "im","youre","hes","shes","its","theyre","thats","theres","heres",
+  "ive","youve","weve","theyve","ill","youll","theyll",
+  "dont","doesnt","didnt","cant","wont","isnt","arent","wasnt","werent",
+  "aint","gonna","wanna","gotta",
+]);
+const NOUNY_VERBS = new Set(["rise","run","move","lead","fall","hit","win","start","turn","pull","push","look","work","hold","launch","spread","beat","play","step","shift"]);
+const ADJECTIVES = new Set(["significant","big","solid","major","strong","huge","real","nice","long","short","new","next","last","clear","key","sharp","wide","high","low","slow","fast","great"]);
+
+function hasVerbOrContraction(words: string[]): boolean {
+  let hasAux = false;
+  let hasFinite = false;
+  for (let i = 0; i < words.length; i++) {
+    const raw = words[i].replace(/^\$/, "");
+    const prev = i > 0 ? words[i - 1].replace(/^\$/, "") : "";
+    const leadingParticiple = i === 0 && (raw.endsWith("ing") || /^(noted|seen|confirmed|announced|reported|expected|updated|added)$/.test(raw));
+    if (leadingParticiple) continue;
+    if (AUX_VERBS.has(raw)) { hasAux = true; hasFinite = true; continue; }
+    if (LIGHT_VERBS.has(raw)) {
+      if (NOUNY_VERBS.has(raw) && (i === 0 || ADJECTIVES.has(prev))) continue;
+      hasFinite = true;
+      continue;
+    }
+    if (i > 0 && raw.length > 3 && raw.endsWith("ed")) hasFinite = true;
+  }
+  return hasAux || hasFinite;
+}
+
+function isFragment(reply: string): boolean {
+  const words = tokenize(reply);
+  if (!words.length) return true;
+  const first = words[0].replace(/^\$/, "");
+  const last = words[words.length - 1].replace(/^\$/, "");
+  if (first.endsWith("ing")) return true;
+  if (/^(noted|seen|confirmed|announced|reported|expected|updated|added)$/.test(first)) return true;
+  if (/^(noted|clear)$/.test(last)) return true;
+  if (!hasVerbOrContraction(words)) return true;
+  return false;
+}
+
+function editDistance1(a: string, b: string): boolean {
+  if (a === b) return false;
+  const [x, y] = a.length >= b.length ? [a, b] : [b, a];
+  if (x.length - y.length > 1) return false;
+  if (x.length === y.length) {
+    let d = 0;
+    for (let i = 0; i < x.length; i++) if (x[i] !== y[i] && ++d > 1) return false;
+    return d === 1;
+  }
+  let i = 0, j = 0, skipped = false;
+  while (i < x.length) {
+    if (j < y.length && x[i] === y[j]) { i++; j++; continue; }
+    if (skipped) return false;
+    skipped = true;
+    i++;
+  }
+  return true;
+}
+
+function hasNameTypo(reply: string, source: string): boolean {
+  const names = [...topicNames(source)].filter((n) => n.length >= 3);
+  for (const w of tokenize(reply)) {
+    const core = w.replace(/^\$/, "");
+    if (core.length < 3) continue;
+    for (const name of names) {
+      if (core === name || core === name + "s" || core === name + "es") continue;
+      if (editDistance1(core, name)) return true;
+    }
+  }
+  return false;
+}
+
 function topicNames(source: string): Set<string> {
   const out = properNouns(source);
   for (const m of source.matchAll(/\$([a-z]{2,15})/gi)) out.add(m[1].toLowerCase());
@@ -693,7 +802,7 @@ function isThanksComment(commentText: string) {
 }
 
 function lastResort(mode: string, sourceText: string, commentText: string, parentText: string, almost: { reply: string; tone: string; understanding: string; model: string; usedFallback: boolean; overlap: number }[]): { reply: string; tone: string; understanding: string; model: string; usedFallback: boolean } | null {
-  const usable = almost.filter((a) => !looksBanned(a.reply, mode, sourceText) && !offTopic(a.reply, sourceText) && !tooComplicated(a.reply, sourceText) && !parentLeak(a.reply, commentText, parentText));
+  const usable = almost.filter((a) => !looksBanned(a.reply, mode, sourceText) && !offTopic(a.reply, sourceText) && !tooComplicated(a.reply, sourceText) && !parentLeak(a.reply, commentText, parentText) && !isFragment(a.reply) && !hasNameTypo(a.reply, sourceText));
   const tight = usable.filter((a) => a.overlap <= 2);
   const pool = tight.length ? tight : usable.filter((a) => a.overlap <= 3);
   if (pool.length) {
@@ -710,8 +819,8 @@ function lastResort(mode: string, sourceText: string, commentText: string, paren
     else ideas.push("happy it reached you");
   }
   if (ticker) {
-    if (mode === "naija funny") ideas.push(`${ticker} dey move well`);
-    else if (mode === "supportive") ideas.push(`proud of this ${ticker} run`);
+    if (mode === "naija funny") ideas.push(`this ${ticker} don japa well`);
+    else if (mode === "supportive") ideas.push(`this ${ticker} run is solid`);
     else if (mode === "insights") ideas.push(`${ticker} earned a bigger stage`);
     else ideas.push(`${ticker} earned that run`);
   }
@@ -719,7 +828,7 @@ function lastResort(mode: string, sourceText: string, commentText: string, paren
   for (const idea of ideas) {
     const reply = cleanReply(idea);
     if (!reply) continue;
-    if (looksBanned(reply, mode, sourceText) || offTopic(reply, sourceText) || tooComplicated(reply, sourceText) || parentLeak(reply, commentText, parentText)) continue;
+    if (looksBanned(reply, mode, sourceText) || offTopic(reply, sourceText) || tooComplicated(reply, sourceText) || parentLeak(reply, commentText, parentText) || isFragment(reply) || hasNameTypo(reply, sourceText)) continue;
     if (overlapWords(reply, sourceText).length > 2) continue;
     return { reply, tone: "", understanding: "", model: "fallback", usedFallback: true };
   }
@@ -731,7 +840,7 @@ async function writeWithFallback(user: string, sourceText: string, mode: string,
     { model: PRIMARY, fallback: false, temperature: 0.8 },
     { model: FALLBACK, fallback: true, temperature: 0.9 },
   ];
-  let prompt = user + `\nRead the post first, then reply to what it actually says. Give four different 3-5 word mature plain replies. Up to two shared words with the post is ok. If the post is about a named coin, you may use that name or $ticker once. Do not write a line that would fit any post.`;
+  let prompt = user + `\nRead the post first, then reply to what it actually says. Give four different complete 3-5 word sentences with a subject and a verb, like a person talking, not a headline or fragment. Up to two shared words with the post is ok. If the post is about a named coin, you may use that name or $ticker once, spelled correctly. Do not write a line that would fit any post.`;
   type Kept = { reply: string; tone: string; understanding: string; model: string; usedFallback: boolean; overlap: number };
   const almost: Kept[] = [];
   let saw429 = 0;
@@ -757,16 +866,18 @@ async function writeWithFallback(user: string, sourceText: string, mode: string,
       const off = offTopic(reply, sourceText);
       const fancy = tooComplicated(reply, sourceText);
       const leak = parentLeak(reply, commentText, parentText);
-      if (!banned && !off && !fancy && !leak && hits.length <= 2) {
+      const frag = isFragment(reply);
+      const typo = hasNameTypo(reply, sourceText);
+      if (!banned && !off && !fancy && !leak && !frag && !typo && hits.length <= 2) {
         return { reply, tone: parsed.tone, understanding: parsed.understanding, model: attempt.model, usedFallback: attempt.fallback, bothRateLimited: false };
       }
-      if (!off && !leak) {
+      if (!off && !leak && !frag && !typo) {
         almost.push({ reply, tone: parsed.tone, understanding: parsed.understanding, model: attempt.model, usedFallback: attempt.fallback, overlap: hits.length });
       }
-      rejected.push([banned && "banned", off && "off", fancy && "length", leak && "leak", hits.length > 2 && `overlap:${hits.length}`].filter(Boolean).join("+") || "other");
+      rejected.push([banned && "banned", off && "off", fancy && "length", leak && "leak", frag && "fragment", typo && "typo", hits.length > 2 && `overlap:${hits.length}`].filter(Boolean).join("+") || "other");
     }
     console.log(JSON.stringify({ event: "candidates_rejected", model: attempt.model, n: parsed.replies.length, rejected }));
-    prompt = user + `\nYour last replies were rejected (${rejected.slice(0, 4).join("; ")}). Write four new 3-5 word lines that answer this specific post, with different wording, no stock phrases, no baby talk, and at most two shared words.`;
+    prompt = user + `\nYour last replies were rejected (${rejected.slice(0, 4).join("; ")}). Write four new complete 3-5 word sentences with a subject and a verb, no headlines, no fragments, no typos, no stock phrases, no baby talk, and at most two shared words.`;
   }
   const fallback = lastResort(mode, sourceText, commentText, parentText, almost);
   if (fallback) {
