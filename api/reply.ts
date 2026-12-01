@@ -267,13 +267,13 @@ function normalizePostTone(raw: string) {
 function toneHint(mode: string) {
   switch (mode) {
     case "supportive":
-      return "style: supportive. one complete 3-5 word sentence with a subject and a verb, warm adult encouragement that only fits this post. cheer the poster about what they actually said. no pidgin, no naija, no sarcasm, no baby talk, no headlines or fragments.";
+      return "style: supportive. one complete 3-5 word sentence with a subject and a finite verb, warm adult encouragement that only fits this post. cheer the poster about what they actually said. no pidgin, no naija, no sarcasm, no baby talk, no headlines or fragments.";
     case "insights":
-      return "style: insights. one complete 3-5 word sentence with a subject and a verb, a short mature takeaway from having actually read the post, still grounded only in that post, no new facts or numbers. no pidgin, no naija, no headlines or fragments.";
+      return "style: insights. one complete 3-5 word sentence with a subject and a finite verb, a short mature takeaway from having actually read the post, still grounded only in that post, no new facts or numbers. no pidgin, no naija, no headlines or fragments.";
     case "naija funny":
-      return "style: naija funny. one complete 3-5 word sentence with a subject and a verb, mature nigerian pidgin humor, positive and on-topic, never mocking or childish. a funny angle that only fits this post, not a recap or a headline.";
+      return "style: naija funny. one complete 3-5 word sentence with a subject and a finite verb, mature nigerian pidgin humor, positive and on-topic, never mocking or childish. for a coin say this coin or $ticker, never this hype, and never use japa. a funny angle that only fits this post, not a recap or a headline.";
     default:
-      return "style: francis. one complete 3-5 word sentence with a subject and a verb, dry deadpan, mature, thoughtful, like a calm grown man on crypto/X, answering what this post actually says. no pidgin, no naija, no sarcasm, no doom, no baby talk, no headlines or fragments.";
+      return "style: francis. one complete 3-5 word sentence with a subject and a finite verb, dry deadpan, mature, thoughtful, like a calm grown man on crypto/X, answering what this post actually says. no pidgin, no naija, no sarcasm, no doom, no baby talk, no headlines or fragments.";
   }
 }
 
@@ -288,10 +288,10 @@ Stay on topic:
 - Never introduce topics, coins, numbers, names, or details that are not already in the post (or parent, as background).
 - The style examples below are for STYLE only. Never reuse their topics or wording unless the current post is about that.
 
-Voice: all lowercase, casual, human, 3-5 words, one line, no period, no hashtags, no brackets, no questions. Write a complete natural sentence a person would actually say, with a subject and a verb (or a contraction). Not a headline, caption, or cut fragment. Write like a calm grown man: mature, thoughtful, plain everyday words, no jargon, no baby talk. abbreviations, dropped words, lol, nah, fr, bro, ngl are fine. 😭 is rare. never invent facts or numbers. never typo a coin or name from the post. never beg for follows. never just agree.
+Voice: all lowercase, casual, human, 3-5 words, one line, no period, no hashtags, no brackets, no questions. Write a complete natural sentence a person would actually say, with a subject and a finite verb (is, are, was, has, have, looks, shows, don, dey, na, a contraction, or a simple present or past verb right after a subject). Not a headline, caption, or cut fragment. Write like a calm grown man: mature, thoughtful, plain everyday words, no jargon, no baby talk. abbreviations, dropped words, lol, nah, fr, bro, ngl are fine. 😭 is rare. never invent facts or numbers. never typo a coin or name from the post. never use japa. never beg for follows. never just agree.
 
-Good sentences: this growth is really solid / glad this helped you today / etf money is moving fast / this coin don japa well (naija funny only)
-Bad fragments: significant shift noted / from dex to etf / watching fund dynamics / ibits dominance is clear / noted the outflow trend
+Good sentences: this growth is really solid / glad this helped you today / etf money is moving fast / this coin don really grow / na steady climb be this / e don show strength (last three are naija funny only)
+Bad fragments: significant shift noted / from dex to etf / watching fund dynamics / ibits dominance is clear / noted the outflow trend / outflows dominated by ibit / data shows ibit leading outflows / this coin don japa well / this hype don really grow
 
 Always read the post before you reply. The reply must directly answer your understanding of what the post says and what the poster wants. If the post asks a question, answer it.
 
@@ -319,7 +319,7 @@ Style examples only (do not copy topics):
 - happy birthday lekinz
 - good morning teaona
 
-First read the post (or comment) carefully. Write "understanding": one sentence on what it actually says or means, and what the poster wants (opinion, question, win, news, gm, thanks, or something else). Classify "tone" as exactly one of: joke, win, sad, rant, news, question, advice, shill, hot take. Then write four different positive replies in the requested style that directly respond to that understanding, like a smart adult who just read it properly. Each reply must be one complete 3-5 word sentence with a subject and a verb, specific to this post, and worded differently from the others. No headlines or fragments. If they just said thanks, write a short warm acknowledgement without banned thank-you phrases.
+First read the post (or comment) carefully. Write "understanding": one sentence on what it actually says or means, and what the poster wants (opinion, question, win, news, gm, thanks, or something else). Classify "tone" as exactly one of: joke, win, sad, rant, news, question, advice, shill, hot take. Then write four different positive replies in the requested style that directly respond to that understanding, like a smart adult who just read it properly. Each reply must be one complete 3-5 word sentence with a subject and a finite verb (is, are, was, has, have, looks, shows, don, dey, na, a contraction, or a simple present or past verb right after a subject), specific to this post, and worded differently from the others. No headlines, no fragments, no missing auxiliaries, no japa. In naija funny, say this coin or $ticker, never this hype. If they just said thanks, write a short warm acknowledgement without banned thank-you phrases.
 
 Return JSON only: {"understanding":"...","tone":"...","replies":["...","...","...","..."]}`;
 
@@ -374,6 +374,7 @@ const BANNED_RE = [
   /\bbig steps\b/i,
   /\balready winning\b/i,
   /\bhyp(?:ed|ing)\b/i,
+  /\bjapa\b/i,
   /\bcool\b/i,
   /\bsuper\b/i,
   /\bwow\b/i,
@@ -544,7 +545,7 @@ const LIGHT_VERBS = new Set([
   "save","saves","saved","pay","pays","paid",
   "buy","buys","bought","sell","sells","sold",
   "rise","rises","rose","fall","falls","fell","fallen",
-  "don","dey","wan","fit","japa","comot","chop","na",
+  "don","dey","wan","fit","comot","chop","na",
   "enjoy","enjoys","enjoyed","remain","remains","became","become","becomes",
   "follow","follows","followed","lead","leads","led","spread","spreads",
   "im","youre","hes","shes","its","theyre","thats","theres","heres",
@@ -564,33 +565,84 @@ const AUX_VERBS = new Set([
 const NOUNY_VERBS = new Set(["rise","run","move","lead","fall","hit","win","start","turn","pull","push","look","work","hold","launch","spread","beat","play","step","shift"]);
 const ADJECTIVES = new Set(["significant","big","solid","major","strong","huge","real","nice","long","short","new","next","last","clear","key","sharp","wide","high","low","slow","fast","great"]);
 
+const FINITE_MARKERS = new Set([
+  "is","are","was","were","am","be","been","has","have","had","do","does","did",
+  "will","would","can","could","should","may","might","must","shall",
+  "looks","shows","don","dey","na","wan","fit",
+  "im","youre","hes","shes","its","theyre","thats","theres","heres",
+  "ive","youve","weve","theyve","ill","youll","theyll",
+  "dont","doesnt","didnt","cant","wont","isnt","arent","wasnt","werent",
+  "aint","gonna","wanna","gotta",
+]);
+const SUBJECT_PRONOUNS = new Set(["i","you","he","she","it","we","they","e","this","that","one","who"]);
+const DETS = new Set(["the","a","an","this","that","these","those"]);
+const PASSIVE_BY_PREV = new Set(["is","are","was","were","been","being","get","got","gets"]);
+
+function cleanTok(w: string) {
+  return w.replace(/^\$/, "");
+}
+
+function isSimpleTenseVerb(raw: string, next = "") {
+  if (!raw) return false;
+  if (raw.endsWith("ing")) return false;
+  if (raw.endsWith("ed") && next === "by") return false;
+  if (FINITE_MARKERS.has(raw) || AUX_VERBS.has(raw)) return true;
+  if (LIGHT_VERBS.has(raw)) return true;
+  if (raw.length > 3 && raw.endsWith("ed")) return true;
+  return false;
+}
+
 function hasVerbOrContraction(words: string[]): boolean {
-  let hasAux = false;
-  let hasFinite = false;
-  for (let i = 0; i < words.length; i++) {
-    const raw = words[i].replace(/^\$/, "");
-    const prev = i > 0 ? words[i - 1].replace(/^\$/, "") : "";
-    const leadingParticiple = i === 0 && (raw.endsWith("ing") || /^(noted|seen|confirmed|announced|reported|expected|updated|added)$/.test(raw));
-    if (leadingParticiple) continue;
-    if (AUX_VERBS.has(raw)) { hasAux = true; hasFinite = true; continue; }
-    if (LIGHT_VERBS.has(raw)) {
-      if (NOUNY_VERBS.has(raw) && (i === 0 || ADJECTIVES.has(prev))) continue;
-      hasFinite = true;
-      continue;
-    }
-    if (i > 0 && raw.length > 3 && raw.endsWith("ed")) hasFinite = true;
+  const toks = words.map(cleanTok);
+  if (toks.some((w) => FINITE_MARKERS.has(w) || AUX_VERBS.has(w))) return true;
+  for (let i = 0; i < toks.length - 1; i++) {
+    const w = toks[i];
+    const next = toks[i + 1];
+    const after = toks[i + 2] || "";
+    if (NOUNY_VERBS.has(next) && (i === 0 || ADJECTIVES.has(w))) continue;
+    if (SUBJECT_PRONOUNS.has(w) && isSimpleTenseVerb(next, after)) return true;
+    if (DETS.has(w) && after && isSimpleTenseVerb(after, toks[i + 3] || "")) return true;
+    if (!DETS.has(w) && !AUX_VERBS.has(w) && !ADJECTIVES.has(w) && !FINITE_MARKERS.has(w) && isSimpleTenseVerb(next, after)) return true;
   }
-  return hasAux || hasFinite;
+  return false;
+}
+
+function isReducedPassive(words: string[]): boolean {
+  const toks = words.map(cleanTok);
+  for (let i = 0; i < toks.length - 1; i++) {
+    if (toks[i].endsWith("ed") && toks[i + 1] === "by") {
+      const prev = i > 0 ? toks[i - 1] : "";
+      if (!PASSIVE_BY_PREV.has(prev)) return true;
+    }
+  }
+  return false;
+}
+
+function isHeadlineShowsLeading(words: string[]): boolean {
+  const toks = words.map(cleanTok);
+  const heads = new Set(["show","shows","see","sees","saw"]);
+  for (let i = 0; i < toks.length; i++) {
+    if (!heads.has(toks[i])) continue;
+    for (let j = i + 1; j < toks.length; j++) {
+      if (toks[j].length > 4 && toks[j].endsWith("ing")) {
+        const prev = toks[j - 1];
+        if (!AUX_VERBS.has(prev) && !FINITE_MARKERS.has(prev)) return true;
+      }
+    }
+  }
+  return false;
 }
 
 function isFragment(reply: string): boolean {
   const words = tokenize(reply);
   if (!words.length) return true;
-  const first = words[0].replace(/^\$/, "");
-  const last = words[words.length - 1].replace(/^\$/, "");
+  const first = cleanTok(words[0]);
+  const last = cleanTok(words[words.length - 1]);
   if (first.endsWith("ing")) return true;
   if (/^(noted|seen|confirmed|announced|reported|expected|updated|added)$/.test(first)) return true;
   if (/^(noted|clear)$/.test(last)) return true;
+  if (isReducedPassive(words)) return true;
+  if (isHeadlineShowsLeading(words)) return true;
   if (!hasVerbOrContraction(words)) return true;
   return false;
 }
@@ -640,9 +692,12 @@ function looksBanned(s: string, mode = "francis", source = "") {
   if (/,/.test(t) && /\b(thanks|thank you|appreciate|glad|great|awesome|amazing)\b/.test(t)) return true;
   if (mode !== "naija funny" && NAIJA_RE.some((r) => r.test(t))) return true;
   if (repeatedWord(s)) return true;
-  const hypeHits = t.match(/\$?\bhype\b/g) || [];
-  if (hypeHits.length) {
-    if (!topicNames(source).has("hype") || hypeHits.length > 1) return true;
+  if (/\bthis hype\b/.test(t)) return true;
+  const tickerHype = t.match(/\$hype\b/g) || [];
+  const bareHype = t.match(/(^|[^$])\bhype\b/g) || [];
+  if (mode === "naija funny" && bareHype.length) return true;
+  if (tickerHype.length || bareHype.length) {
+    if (!topicNames(source).has("hype") || tickerHype.length + bareHype.length > 1) return true;
   }
   return false;
 }
@@ -819,10 +874,11 @@ function lastResort(mode: string, sourceText: string, commentText: string, paren
     else ideas.push("happy it reached you");
   }
   if (ticker) {
-    if (mode === "naija funny") ideas.push(`this ${ticker} don japa well`);
-    else if (mode === "supportive") ideas.push(`this ${ticker} run is solid`);
-    else if (mode === "insights") ideas.push(`${ticker} earned a bigger stage`);
-    else ideas.push(`${ticker} earned that run`);
+    const name = ticker === "hype" ? "$hype" : ticker;
+    if (mode === "naija funny") ideas.push("e don show strength", "this coin don really grow", "na steady climb be this");
+    else if (mode === "supportive") ideas.push(`this ${ticker === "hype" ? "coin" : ticker} run is solid`);
+    else if (mode === "insights") ideas.push(`${name} earned a bigger stage`);
+    else ideas.push(`${name} earned that run`);
   }
   ideas.push("this one stands out");
   for (const idea of ideas) {
@@ -840,7 +896,7 @@ async function writeWithFallback(user: string, sourceText: string, mode: string,
     { model: PRIMARY, fallback: false, temperature: 0.8 },
     { model: FALLBACK, fallback: true, temperature: 0.9 },
   ];
-  let prompt = user + `\nRead the post first, then reply to what it actually says. Give four different complete 3-5 word sentences with a subject and a verb, like a person talking, not a headline or fragment. Up to two shared words with the post is ok. If the post is about a named coin, you may use that name or $ticker once, spelled correctly. Do not write a line that would fit any post.`;
+  let prompt = user + `\nRead the post first, then reply to what it actually says. Give four different complete 3-5 word sentences with a subject and a finite verb, like a person talking, not a headline or fragment. Need a real verb such as is, are, was, has, have, looks, shows, don, dey, na, a contraction, or a simple present or past verb right after a subject. No missing auxiliaries, no japa, no 'this hype'. In naija funny, say this coin or $ticker, never this hype. Up to two shared words with the post is ok. If the post is about a named coin, you may use that name or $ticker once, spelled correctly. Do not write a line that would fit any post.`;
   type Kept = { reply: string; tone: string; understanding: string; model: string; usedFallback: boolean; overlap: number };
   const almost: Kept[] = [];
   let saw429 = 0;
@@ -877,7 +933,7 @@ async function writeWithFallback(user: string, sourceText: string, mode: string,
       rejected.push([banned && "banned", off && "off", fancy && "length", leak && "leak", frag && "fragment", typo && "typo", hits.length > 2 && `overlap:${hits.length}`].filter(Boolean).join("+") || "other");
     }
     console.log(JSON.stringify({ event: "candidates_rejected", model: attempt.model, n: parsed.replies.length, rejected }));
-    prompt = user + `\nYour last replies were rejected (${rejected.slice(0, 4).join("; ")}). Write four new complete 3-5 word sentences with a subject and a verb, no headlines, no fragments, no typos, no stock phrases, no baby talk, and at most two shared words.`;
+    prompt = user + `\nYour last replies were rejected (${rejected.slice(0, 4).join("; ")}). Write four new complete 3-5 word sentences with a subject and a finite verb, no headlines, no fragments, no missing auxiliaries, no japa, no 'this hype', no typos, no stock phrases, no baby talk, and at most two shared words.`;
   }
   const fallback = lastResort(mode, sourceText, commentText, parentText, almost);
   if (fallback) {
