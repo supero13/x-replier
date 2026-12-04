@@ -1,3 +1,5 @@
+
+
 const PRIMARY = process.env.LLM_MODEL || "openai/gpt-oss-120b";
 const FALLBACK = process.env.LLM_FALLBACK_MODEL || "openai/gpt-oss-20b";
 const BASE = (process.env.LLM_BASE_URL || "https://api.groq.com/openai/v1").replace(/\/$/, "");
@@ -265,13 +267,13 @@ function normalizePostTone(raw: string) {
 function toneHint(mode: string) {
   switch (mode) {
     case "supportive":
-      return "style: supportive, in the @waleswoosh voice. 1-6 words, short and warm like a friend on CT backing the poster (e.g. Slowly yes / I hope so / Gotta see the positive). sentence case, no period. no pidgin.";
+      return "style: supportive, in the @waleswoosh voice. 1-6 words, short and warm like a friend on CT backing the poster. sentence case, no period. no pidgin.";
     case "insights":
       return "style: insights, in the @waleswoosh voice. 2-8 words, one dry, smart, positive takeaway the post didn't spell out, plain CT slang ok (tbh, ser). sentence case, no period. no new facts or numbers. no pidgin.";
     case "naija funny":
-      return "style: naija funny, in the @waleswoosh voice. 2-7 words of light, positive nigerian pidgin humor that fits this post (e.g. E don show strength / Na steady climb be this). for a coin say this coin or $ticker, never this hype, never japa. sentence case, no period.";
+      return "style: naija funny, in the @waleswoosh voice. 2-7 words of light, positive nigerian pidgin humor that fits this post. for a coin say this coin or $ticker, never this hype, never japa. sentence case, no period.";
     default:
-      return "style: francis, in the @waleswoosh voice. 1-6 words, dry deadpan CT one-liner, positive, like a seasoned crypto guy (e.g. The goat / Bookmarked / Life maxxing / Brilliant strategy). sentence case, no period. no pidgin.";
+      return "style: francis, in the @waleswoosh voice. 1-6 words, dry deadpan CT one-liner, positive, like a seasoned crypto guy. sentence case, no period. no pidgin.";
   }
 }
 
@@ -304,7 +306,7 @@ Pidgin and the word "naija" are allowed ONLY in naija funny style. In francis, s
 
 Banned AI or empty filler (never use): vibes, vibe, vibing, hyped, hyping, energy, journey, game changer, gamechanger, testament, elevate, unlock, dive, delve, resonate, crucial, seamless, robust, landscape, realm, navigate, leverage, synergy, incredible, amazing, impressive, interesting, insightful, great, great post, love this, spot on, well said, facts, thanks for sharing, appreciate, glad it helped, keep it up, kudos, absolutely, indeed, truly, literally, concise, summary, step forward, this is huge, keep grinding, keep tracking, keep pushing, you got this, exciting future, big steps, already winning, cool, super, wow, yay, awesome, good luck, keep shining, everyday. no fire or rocket emoji, no hashtags, no em/en dashes, no semicolons, no comma splicing two polite clauses.
 
-Real @waleswoosh replies. They show STYLE ONLY. Never reuse any of them, word for word or nearly; every reply must be newly written for this post:
+Real @waleswoosh replies. They show STYLE ONLY (length, casing, dry tone). Copying any of them gets the reply thrown away. Never reuse any of them, word for word or nearly; every reply must be newly written for this post:
 - The goat
 - Brilliant strategy
 - Bookmarked
@@ -321,9 +323,9 @@ Real @waleswoosh replies. They show STYLE ONLY. Never reuse any of them, word fo
 
 Every reply must name or point at something specific in the post or comment: its subject, the coin, the move, or the person's point (e.g. "$HYPE earned that run", "Your note landed"). If the same line could fit any other post, rewrite it. It must fit the post's world: a coin ETF listing is not a "side hustle". Never read negative about the post's subject. In naija funny never use drop, fall, dump, dip, doubt, question marks or negative framing.
 
-First read the post (or comment) carefully. Write "understanding": one sentence on what it actually says or means, and what the poster wants (opinion, question, win, news, gm, thanks, or something else). Classify "tone" as exactly one of: joke, win, sad, rant, news, question, advice, shill, hot take. Then write four different positive replies in the requested style that directly respond to that understanding, like a sharp CT regular who just read it properly. Each reply must be 1-8 words in the @waleswoosh style (sentence case, no period), positive, specific to this post, and worded differently from the others. No news headlines like 'outflows dominated by ibit', no japa. In naija funny, say this coin or $ticker, never this hype. If they just said thanks, write a short warm acknowledgement without banned thank-you phrases.
+First read the post (or comment) carefully. Write "understanding": one sentence on what it actually says or means, and what the poster wants (opinion, question, win, news, gm, thanks, or something else). Classify "tone" as exactly one of: joke, win, sad, rant, news, question, advice, shill, hot take. Then write six different positive replies in the requested style that directly respond to that understanding, like a sharp CT regular who just read it properly. Each reply must be 1-8 words in the @waleswoosh style (sentence case, no period), positive, specific to this post, and worded differently from the others. No news headlines like 'outflows dominated by ibit', no japa. In naija funny, say this coin or $ticker, never this hype. If they just said thanks, write a short warm acknowledgement without banned thank-you phrases.
 
-Return JSON only: {"understanding":"...","tone":"...","replies":["...","...","...","..."]}`;
+Return JSON only: {"understanding":"...","tone":"...","replies":["...","...","...","...","...","..."]}`;
 
 const BANNED_RE = [
   /\bvibes?\b/i,
@@ -692,19 +694,31 @@ function copiesExample(reply: string): boolean {
   const r = normEx(reply);
   return STYLE_EXAMPLES.some((e) => r === e || r.startsWith(e + " ") || r.endsWith(" " + e) || (Math.abs(r.length - e.length) <= 2 && editDistance1(r, e)) || r.replace(/ /g, "") === e.replace(/ /g, ""));
 }
-const NEG_ALL_RE = /\b(dump(s|ed|ing)?|crash(es|ed|ing)?|rekt|rugs?|rugged|scam\w*|dead|ded|doom\w*|bleed\w*|worse|worst|bad|lose|losing|lost|loss(es)?|panic\w*|fear|weak\w*|ugly|trash|cope|liars?|bubble|overrated|tank(s|ed|ing)?|exit|flee\w*)\b/i;
+const NEG_ALL_RE = /\b(dump(s|ed|ing)?|crash(es|ed|ing)?|rekt|rugs?|rugged|scam\w*|dead|ded|doom\w*|bleed\w*|worse|worst|bad|lose|losing|lost|loss(es)?|panic\w*|fear|weak\w*|ugly|trash|cope|liars?|bubble|overrated|tank(s|ed|ing)?|exit|flee\w*|outflows?|still high|selling pressure|sell[- ]?off|bearish|bleeding|red candles?|shak\w*|adjust\w*|reset|worr\w*|stay tuned|eyes on|hits?|soften\w*|wobbl\w*|curious|will watch|no stress)\b/i;
 const NEG_NAIJA_RE = /\b(drop(s|ped|ping)?|fall(s|ing|en)?|fell|dip(s|ped|ping)?|down|doubt\w*|abi|shey|sure say|no be|wahala dey)\b|\?/i;
 const MISFIT_RE = /\b(side hustle|hustle|weekend|lunch|dinner|homework|school|gym|wedding|vacation)\b/i;
+const TOPIC_WORDS = /\b(coin|coins|token|etfs?|listing|listed|chart|charts|bag|bags|holders?|run|move|moves|step|rally|growth|gains?|bull\w*|fund|funds|bitcoin|btc|eth|money|market|dex|perps|wall street|institutions?|price|ath|pump|send|sending|cooking|stack|stacking|sats|note|info|vault|tip|alpha)\b/;
+const THANKS_REPLY = /\b(thanks|thank|glad|happy|anytime|welcome|no wahala|always|pleasure|enjoy|got you|my guy|ser|bro)\b/;
 function lacksAnchor(reply: string, source: string): boolean {
   const r = reply.toLowerCase();
-  if (/\b(ty|thx|thanks|thank you|thank u)\b/i.test(source) && source.length < 400 && /\b(anytime|welcome|no wahala|glad|happy|always|ser|bro)\b/.test(r)) return false;
+  const firstLine = (source.split("\n")[0] || "");
+  if (/\b(ty|thx|thanks|thank you|thank u)\b/i.test(firstLine) && firstLine.length < 200) return !THANKS_REPLY.test(r);
+  if (/\b(ty|thx|thanks|thank you|thank u)\b/i.test(source) && THANKS_REPLY.test(r)) return false;
   const names = [...topicNames(source)].filter((n) => n.length >= 2);
   const toks = tokenize(reply).map((w) => w.replace(/^\$/, ""));
   if (toks.some((w) => names.includes(w))) return false;
   const srcStems = new Set(contentWords(source).map(stem));
   if (contentWords(reply).some((w) => srcStems.has(stem(w)))) return false;
-  if (toks.length >= 3 && /\b(this|that|these|your|dis|una|e don|e dey|im|him|her|their|coin|fund|chart|note|info|run|move|listing)\b/.test(r)) return false;
+  if (TOPIC_WORDS.test(r)) return false;
+  if (toks.length >= 3 && /\b(this|that|these|your|dis|una|e don|e dey|im|him|her|their)\b/.test(r)) return false;
   return true;
+}
+const REACTION_WORDS = /\b(nice|big|solid|congrats|clean|strong|steady|respect|bullish|based|goat|bizness|sheesh|lfg|chad|ser|tbh|yes|yep|lol|love|wild|huge|massive|deserved|patience|calm|easy|finally|win|wins|winning|earned|rooting|proud|bless|gm)\b|😭|!/i;
+function flatHeadline(reply: string): boolean {
+  const words = tokenize(reply);
+  if (words.length <= 2) return false;
+  if (hasVerbOrContraction(words)) return false;
+  return !REACTION_WORDS.test(reply);
 }
 function poorFit(reply: string, mode: string, source: string): boolean {
   if (copiesExample(reply)) return true;
@@ -712,6 +726,7 @@ function poorFit(reply: string, mode: string, source: string): boolean {
   if (mode === "naija funny" && NEG_NAIJA_RE.test(reply)) return true;
   if (MISFIT_RE.test(reply) && !MISFIT_RE.test(source)) return true;
   if (lacksAnchor(reply, source)) return true;
+  if (flatHeadline(reply)) return true;
   return false;
 }
 
@@ -795,7 +810,7 @@ async function groqChat(model: string, user: string, temperature = 0.7) {
       body: JSON.stringify({
         model,
         temperature,
-        max_tokens: 256,
+        max_tokens: 900,
         reasoning_effort: "low",
         response_format: { type: "json_object" },
         messages: [
@@ -897,20 +912,30 @@ function lastResort(mode: string, sourceText: string, commentText: string, paren
   }
   const ticker = firstTicker(sourceText);
   const thanks = isThanksComment(commentText);
-  const ideas: string[] = [];
-  if (thanks) {
-    if (mode === "naija funny") ideas.push("No wahala ser");
-    else if (mode === "supportive") ideas.push("Anytime ser");
-    else if (mode === "insights") ideas.push("Glad it landed");
-    else ideas.push("Anytime");
-  }
-  if (ticker) {
-    const name = "$" + ticker.toUpperCase();
-    if (mode === "naija funny") ideas.push(`${name} don show strength`, "This coin don really grow");
-    else if (mode === "supportive") ideas.push(`Rooting for ${name} here`, `${name} holders deserve this`);
-    else if (mode === "insights") ideas.push(`${name} earned the spotlight`, `Patience on ${name} paying off`);
-    else ideas.push(`${name} earned that run`, `${name} doing ${name === "" ? "" : "the"} work`);
-  }
+  const down = /\b(outflows?|dump\w*|down|drop\w*|fell|fall\w*|red|bearish|sell\w*|crash\w*|dip\w*|loss\w*)\b/i.test(commentText || sourceText);
+  const nm = ticker ? "$" + ticker.toUpperCase() : "";
+  const n = nm || "this";
+  const pick = (xs: string[]) => [...xs].sort(() => Math.random() - 0.5);
+  const T: Record<string, string[]> = {
+    "naija funny": ["No wahala at all ser", "Anytime my guy", "E sweet me say e help", "We dey together ser"],
+    supportive: ["Anytime ser", "Glad it helped you out", "Happy you found it useful", "Always here for it"],
+    insights: ["Glad the info landed", "Happy it saved you time", "Good info travels far", "Anytime, more coming"],
+    francis: ["Anytime", "Anytime ser", "Glad it landed", "Happy to help ser"],
+  };
+  const D: Record<string, string[]> = {
+    "naija funny": [`Patience go pay for ${n}`, "Steady hand go win am", `${n} still dey hold body`, "E go balance, calm ser"],
+    supportive: ["Steady hands win this one", "Long game still intact", `Patience on ${n} here`, "Calm heads do well here"],
+    insights: [`Long game for ${n} intact`, "Patience usually pays here", "Good time to stay steady", `${n} still built for the long run`],
+    francis: ["Steady hands ser", `Patience on ${n}`, "Long game intact", "Calm and steady here"],
+  };
+  const U: Record<string, string[]> = {
+    "naija funny": [`${n} don show strength`, "This coin don really grow", `${n} dey move correct`, "Na steady climb be this"],
+    supportive: [`Rooting for ${n} here`, `${n} holders deserve this`, `Big step for ${n}`, "Proud of this run"],
+    insights: [`${n} earned the spotlight`, `Patience on ${n} paying off`, `${n} is getting real respect`, `Big step for ${n}`],
+    francis: [`${n} earned that run`, `${n} doing the work`, `Big step for ${n}`, `${n} levels up`],
+  };
+  const bank = thanks ? T : down ? D : U;
+  const ideas = pick(bank[mode] || bank.francis);
   for (const idea of ideas) {
     const reply = cleanReply(idea);
     if (!reply) continue;
@@ -918,17 +943,16 @@ function lastResort(mode: string, sourceText: string, commentText: string, paren
     if (overlapWords(reply, sourceText).length > 2) continue;
     return { reply, tone: "", understanding: "", model: "fallback", usedFallback: true };
   }
-  const nm = ticker ? "$" + ticker.toUpperCase() : "";
-  const safe = mode === "naija funny" ? (nm ? `${nm} don show strength` : "This one don set well") : thanks ? "Anytime ser" : nm ? `${nm} earning its spot` : "This one deserves eyes";
-  return { reply: safe, tone: "", understanding: "", model: "fallback", usedFallback: true };
+  return { reply: cleanReply(ideas[0] || "Steady hands ser"), tone: "", understanding: "", model: "fallback", usedFallback: true };
 }
 
+const DEBUG: string[] = [];
 async function writeWithFallback(user: string, sourceText: string, mode: string, commentText = "", parentText = ""): Promise<{ reply: string; tone: string; understanding: string; model: string; usedFallback: boolean; bothRateLimited: boolean }> {
   const attempts: { model: string; fallback: boolean; temperature: number }[] = [
     { model: PRIMARY, fallback: false, temperature: 0.8 },
     { model: FALLBACK, fallback: true, temperature: 0.9 },
   ];
-  let prompt = user + `\nRead the post first, then reply to what it actually says. Give four different 1-8 word replies in the @waleswoosh style (sentence case, no period, short CT reactions), always positive. Not a news headline. No no japa, no 'this hype'. In naija funny, say this coin or $ticker, never this hype. Up to two shared words with the post is ok. If the post is about a named coin, you may use that name or $ticker once, spelled correctly. Do not write a line that would fit any post.`;
+  let prompt = user + `\nRead the post first, then reply to what it actually says. Give six different 1-8 word replies in the @waleswoosh style (sentence case, no period, short CT reactions), always positive. Not a news headline. No japa, no 'this hype'. In naija funny, say this coin or $ticker, never this hype. Up to two shared words with the post is ok. If the post is about a named coin, you may use that name or $ticker once, spelled correctly. Do not write a line that would fit any post.`;
   type Kept = { reply: string; tone: string; understanding: string; model: string; usedFallback: boolean; overlap: number };
   const almost: Kept[] = [];
   let saw429 = 0;
@@ -938,6 +962,7 @@ async function writeWithFallback(user: string, sourceText: string, mode: string,
   for (const attempt of attempts) {
     const result = await groqChat(attempt.model, prompt, attempt.temperature);
     tried += 1;
+    DEBUG.push(`${attempt.model}:${result.status}`);
     if (result.status === 429) {
       saw429 += 1;
       continue;
@@ -962,10 +987,11 @@ async function writeWithFallback(user: string, sourceText: string, mode: string,
       if (!off && !leak && !frag && !typo) {
         almost.push({ reply, tone: parsed.tone, understanding: parsed.understanding, model: attempt.model, usedFallback: attempt.fallback, overlap: hits.length });
       }
+      DEBUG.push(`${reply} => ${[banned && "banned", off && "off", fancy && "length", leak && "leak", frag && "fragment", typo && "typo", hits.length > 2 && "overlap"].filter(Boolean).join("+")}`);
       rejected.push([banned && "banned", off && "off", fancy && "length", leak && "leak", frag && "fragment", typo && "typo", hits.length > 2 && `overlap:${hits.length}`].filter(Boolean).join("+") || "other");
     }
     console.log(JSON.stringify({ event: "candidates_rejected", model: attempt.model, n: parsed.replies.length, rejected }));
-    prompt = user + `\nYour last replies were rejected (${rejected.slice(0, 4).join("; ")}). Write four new 1-8 word positive replies in the @waleswoosh style, sentence case, no period, no headlines, no japa, no 'this hype', no typos, no stock phrases, no baby talk, and at most two shared words.`;
+    prompt = user + `\nYour last replies were rejected (${rejected.slice(0, 4).join("; ")}). Write six new 1-8 word positive replies in the @waleswoosh style, sentence case, no period, no headlines, no japa, no 'this hype', no typos, no stock phrases, no baby talk, and at most two shared words.`;
   }
   const fallback = lastResort(mode, sourceText, commentText, parentText, almost);
   if (fallback) {
@@ -985,6 +1011,7 @@ export default async (req: Request) => {
   } catch {
     return json({ error: "Bad JSON." }, 400);
   }
+  DEBUG.length = 0;
   const tone = normalizeMode(body.tone);
   const previous = typeof body.previous === "string" ? body.previous.slice(0, 280) : "";
   const urlIn = typeof body.url === "string" ? body.url.trim() : "";
@@ -1062,6 +1089,7 @@ export default async (req: Request) => {
     reply: out.reply,
     understanding: out.understanding || "",
     detectedTone: out.tone,
+    debug: body.debug === true ? DEBUG.slice(0, 30) : undefined,
     model: out.model,
     usedFallback: out.usedFallback,
   });
