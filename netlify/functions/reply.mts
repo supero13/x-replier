@@ -304,7 +304,7 @@ Pidgin and the word "naija" are allowed ONLY in naija funny style. In francis, s
 
 Banned AI or empty filler (never use): vibes, vibe, vibing, hyped, hyping, energy, journey, game changer, gamechanger, testament, elevate, unlock, dive, delve, resonate, crucial, seamless, robust, landscape, realm, navigate, leverage, synergy, incredible, amazing, impressive, interesting, insightful, great, great post, love this, spot on, well said, facts, thanks for sharing, appreciate, glad it helped, keep it up, kudos, absolutely, indeed, truly, literally, concise, summary, step forward, this is huge, keep grinding, keep tracking, keep pushing, you got this, exciting future, big steps, already winning, cool, super, wow, yay, awesome, good luck, keep shining, everyday. no fire or rocket emoji, no hashtags, no em/en dashes, no semicolons, no comma splicing two polite clauses.
 
-Real @waleswoosh replies, for STYLE only (do not copy their words or topics):
+Real @waleswoosh replies. They show STYLE ONLY. Never reuse any of them, word for word or nearly; every reply must be newly written for this post:
 - The goat
 - Brilliant strategy
 - Bookmarked
@@ -318,6 +318,8 @@ Real @waleswoosh replies, for STYLE only (do not copy their words or topics):
 - Slowly recovering
 - Yep
 - Bizness
+
+Every reply must name or point at something specific in the post or comment: its subject, the coin, the move, or the person's point (e.g. "$HYPE earned that run", "Your note landed"). If the same line could fit any other post, rewrite it. It must fit the post's world: a coin ETF listing is not a "side hustle". Never read negative about the post's subject. In naija funny never use drop, fall, dump, dip, doubt, question marks or negative framing.
 
 First read the post (or comment) carefully. Write "understanding": one sentence on what it actually says or means, and what the poster wants (opinion, question, win, news, gm, thanks, or something else). Classify "tone" as exactly one of: joke, win, sad, rant, news, question, advice, shill, hot take. Then write four different positive replies in the requested style that directly respond to that understanding, like a sharp CT regular who just read it properly. Each reply must be 1-8 words in the @waleswoosh style (sentence case, no period), positive, specific to this post, and worded differently from the others. No news headlines like 'outflows dominated by ibit', no japa. In naija funny, say this coin or $ticker, never this hype. If they just said thanks, write a short warm acknowledgement without banned thank-you phrases.
 
@@ -684,6 +686,35 @@ function topicNames(source: string): Set<string> {
   return out;
 }
 
+const STYLE_EXAMPLES = ["the goat","brilliant strategy","bookmarked","relatable","can relate","gotta see the positive","slowly yes","i hope so","life maxxing","i know ser","slowly recovering","yep","bizness"];
+function normEx(s: string) { return s.toLowerCase().replace(/[^a-z0-9$ ]+/g, " ").replace(/\s+/g, " ").trim(); }
+function copiesExample(reply: string): boolean {
+  const r = normEx(reply);
+  return STYLE_EXAMPLES.some((e) => r === e || r.startsWith(e + " ") || r.endsWith(" " + e) || (Math.abs(r.length - e.length) <= 2 && editDistance1(r, e)) || r.replace(/ /g, "") === e.replace(/ /g, ""));
+}
+const NEG_ALL_RE = /\b(dump(s|ed|ing)?|crash(es|ed|ing)?|rekt|rugs?|rugged|scam\w*|dead|ded|doom\w*|bleed\w*|worse|worst|bad|lose|losing|lost|loss(es)?|panic\w*|fear|weak\w*|ugly|trash|cope|liars?|bubble|overrated|tank(s|ed|ing)?|exit|flee\w*)\b/i;
+const NEG_NAIJA_RE = /\b(drop(s|ped|ping)?|fall(s|ing|en)?|fell|dip(s|ped|ping)?|down|doubt\w*|abi|shey|sure say|no be|wahala dey)\b|\?/i;
+const MISFIT_RE = /\b(side hustle|hustle|weekend|lunch|dinner|homework|school|gym|wedding|vacation)\b/i;
+function lacksAnchor(reply: string, source: string): boolean {
+  const r = reply.toLowerCase();
+  if (/\b(ty|thx|thanks|thank you|thank u)\b/i.test(source) && source.length < 400 && /\b(anytime|welcome|no wahala|glad|happy|always|ser|bro)\b/.test(r)) return false;
+  const names = [...topicNames(source)].filter((n) => n.length >= 2);
+  const toks = tokenize(reply).map((w) => w.replace(/^\$/, ""));
+  if (toks.some((w) => names.includes(w))) return false;
+  const srcStems = new Set(contentWords(source).map(stem));
+  if (contentWords(reply).some((w) => srcStems.has(stem(w)))) return false;
+  if (toks.length >= 3 && /\b(this|that|these|your|dis|una|e don|e dey|im|him|her|their|coin|fund|chart|note|info|run|move|listing)\b/.test(r)) return false;
+  return true;
+}
+function poorFit(reply: string, mode: string, source: string): boolean {
+  if (copiesExample(reply)) return true;
+  if (NEG_ALL_RE.test(reply)) return true;
+  if (mode === "naija funny" && NEG_NAIJA_RE.test(reply)) return true;
+  if (MISFIT_RE.test(reply) && !MISFIT_RE.test(source)) return true;
+  if (lacksAnchor(reply, source)) return true;
+  return false;
+}
+
 function looksBanned(s: string, mode = "francis", source = "") {
   const t = s.toLowerCase();
   if (BANNED_RE.some((r) => r.test(t))) return true;
@@ -691,6 +722,7 @@ function looksBanned(s: string, mode = "francis", source = "") {
   if (/,/.test(t) && /\b(thanks|thank you|appreciate|glad|great|awesome|amazing)\b/.test(t)) return true;
   if (mode !== "naija funny" && NAIJA_RE.some((r) => r.test(t))) return true;
   if (repeatedWord(s)) return true;
+  if (poorFit(s, mode, source)) return true;
   if (/\bthis hype\b/.test(t)) return true;
   const tickerHype = t.match(/\$hype\b/g) || [];
   const bareHype = t.match(/(^|[^$])\bhype\b/g) || [];
@@ -874,15 +906,11 @@ function lastResort(mode: string, sourceText: string, commentText: string, paren
   }
   if (ticker) {
     const name = "$" + ticker.toUpperCase();
-    if (mode === "naija funny") ideas.push("E don show strength", "Na steady climb be this");
-    else if (mode === "supportive") ideas.push("Slowly yes", "Gotta see the positive");
-    else if (mode === "insights") ideas.push(`${name} earned the spotlight`, "Patience paying off");
-    else ideas.push(`${name} earned that run`, "Bizness");
+    if (mode === "naija funny") ideas.push(`${name} don show strength`, "This coin don really grow");
+    else if (mode === "supportive") ideas.push(`Rooting for ${name} here`, `${name} holders deserve this`);
+    else if (mode === "insights") ideas.push(`${name} earned the spotlight`, `Patience on ${name} paying off`);
+    else ideas.push(`${name} earned that run`, `${name} doing ${name === "" ? "" : "the"} work`);
   }
-  if (mode === "naija funny") ideas.push("E don set well");
-  else if (mode === "supportive") ideas.push("Slowly yes", "I hope so");
-  else if (mode === "insights") ideas.push("Patience paying off", "Bookmarked");
-  else ideas.push("Bookmarked", "The goat");
   for (const idea of ideas) {
     const reply = cleanReply(idea);
     if (!reply) continue;
@@ -890,7 +918,9 @@ function lastResort(mode: string, sourceText: string, commentText: string, paren
     if (overlapWords(reply, sourceText).length > 2) continue;
     return { reply, tone: "", understanding: "", model: "fallback", usedFallback: true };
   }
-  return null;
+  const nm = ticker ? "$" + ticker.toUpperCase() : "";
+  const safe = mode === "naija funny" ? (nm ? `${nm} don show strength` : "This one don set well") : thanks ? "Anytime ser" : nm ? `${nm} earning its spot` : "This one deserves eyes";
+  return { reply: safe, tone: "", understanding: "", model: "fallback", usedFallback: true };
 }
 
 async function writeWithFallback(user: string, sourceText: string, mode: string, commentText = "", parentText = ""): Promise<{ reply: string; tone: string; understanding: string; model: string; usedFallback: boolean; bothRateLimited: boolean }> {
