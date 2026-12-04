@@ -323,6 +323,10 @@ Real @waleswoosh replies. They show STYLE ONLY (length, casing, dry tone). Copyi
 
 Every reply must name or point at something specific in the post or comment: its subject, the coin, the move, or the person's point (e.g. "$HYPE earned that run", "Your note landed"). If the same line could fit any other post, rewrite it. It must fit the post's world: a coin ETF listing is not a "side hustle". Never read negative about the post's subject. In naija funny never use drop, fall, dump, dip, doubt, question marks or negative framing.
 
+When the post is about money leaving, outflows, selling or a down move, the reply must be calm and optimistic (patience, long game, opportunity, steady hands). Never describe the asset suffering, taking a hit, feeling heat or pain.
+
+Naija funny must use at least one pidgin word (dey, don, na, sha, abeg, wahala, oya, e go, we move).
+
 First read the post (or comment) carefully. Write "understanding": one sentence on what it actually says or means, and what the poster wants (opinion, question, win, news, gm, thanks, or something else). Classify "tone" as exactly one of: joke, win, sad, rant, news, question, advice, shill, hot take. Then write six different positive replies in the requested style that directly respond to that understanding, like a sharp CT regular who just read it properly. Each reply must be 1-8 words in the @waleswoosh style (sentence case, no period), positive, specific to this post, and worded differently from the others. No news headlines like 'outflows dominated by ibit', no japa. In naija funny, say this coin or $ticker, never this hype. If they just said thanks, write a short warm acknowledgement without banned thank-you phrases.
 
 Return JSON only: {"understanding":"...","tone":"...","replies":["...","...","...","...","...","..."]}`;
@@ -694,7 +698,7 @@ function copiesExample(reply: string): boolean {
   const r = normEx(reply);
   return STYLE_EXAMPLES.some((e) => r === e || r.startsWith(e + " ") || r.endsWith(" " + e) || (Math.abs(r.length - e.length) <= 2 && editDistance1(r, e)) || r.replace(/ /g, "") === e.replace(/ /g, ""));
 }
-const NEG_ALL_RE = /\b(dump(s|ed|ing)?|crash(es|ed|ing)?|rekt|rugs?|rugged|scam\w*|dead|ded|doom\w*|bleed\w*|worse|worst|bad|lose|losing|lost|loss(es)?|panic\w*|fear|weak\w*|ugly|trash|cope|liars?|bubble|overrated|tank(s|ed|ing)?|exit|flee\w*|outflows?|still high|selling pressure|sell[- ]?off|bearish|bleeding|red candles?|shak\w*|adjust\w*|reset|worr\w*|stay tuned|eyes on|hits?|soften\w*|wobbl\w*|curious|will watch|no stress)\b/i;
+const NEG_ALL_RE = /\b(dump(s|ed|ing)?|crash(es|ed|ing)?|rekt|rugs?|rugged|scam\w*|dead|ded|doom\w*|bleed\w*|worse|worst|bad|lose|losing|lost|loss(es)?|panic\w*|fear|weak\w*|ugly|trash|cope|liars?|bubble|overrated|tank(s|ed|ing)?|exit|flee\w*|outflows?|still high|selling pressure|sell[- ]?off|bearish|bleeding|red candles?|shak\w*|adjust\w*|reset|worr\w*|stay tuned|eyes on|hits?|soften\w*|wobbl\w*|curious|will watch|no stress|heat|bites?|chop|pain\w*|hurt\w*|struggl\w*|bleed\w*|pressure|burn\w*|suffer\w*|beat(en)? up|bruis\w*|wound\w*|sting\w*|squeez\w*|tough|rough|hard times)\b/i;
 const NEG_NAIJA_RE = /\b(drop(s|ped|ping)?|fall(s|ing|en)?|fell|dip(s|ped|ping)?|down|doubt\w*|abi|shey|sure say|no be|wahala dey)\b|\?/i;
 const MISFIT_RE = /\b(side hustle|hustle|weekend|lunch|dinner|homework|school|gym|wedding|vacation)\b/i;
 const TOPIC_WORDS = /\b(coin|coins|token|etfs?|listing|listed|chart|charts|bag|bags|holders?|run|move|moves|step|rally|growth|gains?|bull\w*|fund|funds|bitcoin|btc|eth|money|market|dex|perps|wall street|institutions?|price|ath|pump|send|sending|cooking|stack|stacking|sats|note|info|vault|tip|alpha)\b/;
@@ -724,6 +728,7 @@ function poorFit(reply: string, mode: string, source: string): boolean {
   if (copiesExample(reply)) return true;
   if (NEG_ALL_RE.test(reply)) return true;
   if (mode === "naija funny" && NEG_NAIJA_RE.test(reply)) return true;
+  if (mode === "naija funny" && !/\b(dey|don|na|sha|abeg|wahala|oya|e go|we move|o|una|wetin|sabi|wan|go|am|una|jare|walahi|omo|chai|ehn)\b/i.test(reply)) return true;
   if (MISFIT_RE.test(reply) && !MISFIT_RE.test(source)) return true;
   if (lacksAnchor(reply, source)) return true;
   if (flatHeadline(reply)) return true;
@@ -917,7 +922,7 @@ function lastResort(mode: string, sourceText: string, commentText: string, paren
   const n = nm || "this";
   const pick = (xs: string[]) => [...xs].sort(() => Math.random() - 0.5);
   const T: Record<string, string[]> = {
-    "naija funny": ["No wahala at all ser", "Anytime my guy", "E sweet me say e help", "We dey together ser"],
+    "naija funny": ["No wahala at all ser", "Anytime my guy, we move", "E sweet me say e dey help", "We dey together ser"],
     supportive: ["Anytime ser", "Glad it helped you out", "Happy you found it useful", "Always here for it"],
     insights: ["Glad the info landed", "Happy it saved you time", "Good info travels far", "Anytime, more coming"],
     francis: ["Anytime", "Anytime ser", "Glad it landed", "Happy to help ser"],
