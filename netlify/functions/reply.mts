@@ -265,13 +265,13 @@ function normalizePostTone(raw: string) {
 function toneHint(mode: string) {
   switch (mode) {
     case "supportive":
-      return "style: supportive. one complete 3-5 word sentence with a subject and a finite verb, warm adult encouragement that only fits this post. cheer the poster about what they actually said. no pidgin, no naija, no sarcasm, no baby talk, no headlines or fragments.";
+      return "style: supportive, in the @waleswoosh voice. 1-6 words, short and warm like a friend on CT backing the poster (e.g. Slowly yes / I hope so / Gotta see the positive). sentence case, no period. no pidgin.";
     case "insights":
-      return "style: insights. one complete 3-5 word sentence with a subject and a finite verb, a short mature takeaway from having actually read the post, still grounded only in that post, no new facts or numbers. no pidgin, no naija, no headlines or fragments.";
+      return "style: insights, in the @waleswoosh voice. 2-8 words, one dry, smart, positive takeaway the post didn't spell out, plain CT slang ok (tbh, ser). sentence case, no period. no new facts or numbers. no pidgin.";
     case "naija funny":
-      return "style: naija funny. one complete 3-5 word sentence with a subject and a finite verb, mature nigerian pidgin humor, positive and on-topic, never mocking or childish. for a coin say this coin or $ticker, never this hype, and never use japa. a funny angle that only fits this post, not a recap or a headline.";
+      return "style: naija funny, in the @waleswoosh voice. 2-7 words of light, positive nigerian pidgin humor that fits this post (e.g. E don show strength / Na steady climb be this). for a coin say this coin or $ticker, never this hype, never japa. sentence case, no period.";
     default:
-      return "style: francis. one complete 3-5 word sentence with a subject and a finite verb, dry deadpan, mature, thoughtful, like a calm grown man on crypto/X, answering what this post actually says. no pidgin, no naija, no sarcasm, no doom, no baby talk, no headlines or fragments.";
+      return "style: francis, in the @waleswoosh voice. 1-6 words, dry deadpan CT one-liner, positive, like a seasoned crypto guy (e.g. The goat / Bookmarked / Life maxxing / Brilliant strategy). sentence case, no period. no pidgin.";
   }
 }
 
@@ -286,10 +286,9 @@ Stay on topic:
 - Never introduce topics, coins, numbers, names, or details that are not already in the post (or parent, as background).
 - The style examples below are for STYLE only. Never reuse their topics or wording unless the current post is about that.
 
-Voice: all lowercase, casual, human, 3-5 words, one line, no period, no hashtags, no brackets, no questions. Write a complete natural sentence a person would actually say, with a subject and a finite verb (is, are, was, has, have, looks, shows, don, dey, na, a contraction, or a simple present or past verb right after a subject). Not a headline, caption, or cut fragment. Write like a calm grown man: mature, thoughtful, plain everyday words, no jargon, no baby talk. abbreviations, dropped words, lol, nah, fr, bro, ngl are fine. 😭 is rare. never invent facts or numbers. never typo a coin or name from the post. never use japa. never beg for follows. never just agree.
+Voice: copy the reply style of the X account @waleswoosh, a dry crypto/NFT CT guy. Very short: usually 1-6 words, never more than 8. Sentence case (first letter capital, rest normal, tickers like $HYPE or ETH in caps). No period at the end. Commas are fine. A double "??" or one 😭 is rare and only when it fits. Casual CT slang is fine: tbh, ser, nah, yep, lmk, maxxing, the goat, bookmarked, relatable, can relate. Dry, deadpan, quick, like a reaction typed in two seconds. Fragments are fine ("The goat", "Slowly yes"). Never invent facts or numbers. Never typo a coin or name from the post. Never use japa. Never beg for follows.
 
-Good sentences: this growth is really solid / glad this helped you today / etf money is moving fast / this coin don really grow / na steady climb be this / e don show strength (last three are naija funny only)
-Bad fragments: significant shift noted / from dex to etf / watching fund dynamics / ibits dominance is clear / noted the outflow trend / outflows dominated by ibit / data shows ibit leading outflows / this coin don japa well / this hype don really grow
+ALWAYS positive or supportive. @waleswoosh is sometimes sarcastic or roasts people. Never copy that part. No sarcasm, no mocking, no insults, no doom, no "cope", no "ded", no "liars".
 
 Always read the post before you reply. The reply must directly answer your understanding of what the post says and what the poster wants. If the post asks a question, answer it.
 
@@ -297,7 +296,7 @@ Do not copy the post. You may reuse up to two simple words from it. Do not parro
 
 The reply must be specific to this post. If the same line would still make sense under a totally different post, it is too generic — rewrite so it only fits this subject. Do not restate or summarize the post back to them; react or add a short thought instead. If this is a COMMENT, answer the commenter only and do not mention details that appear only in the parent post.
 
-No childish words or baby phrasing (bad: cool, super, wow, yay, awesome, good luck, keep shining, everyday).
+No childish words (bad: cool, super, wow, yay, awesome, good luck, keep shining, everyday).
 
 Never use these stock lines: keep grinding, keep tracking, keep pushing, you got this, exciting future, big steps, already winning. Never use hyped or hyping, and never use hype as empty filler. If the post is about a coin or ticker (including $HYPE), you may use that name or $ticker at most once. Do not repeat any word twice in the reply.
 
@@ -305,19 +304,22 @@ Pidgin and the word "naija" are allowed ONLY in naija funny style. In francis, s
 
 Banned AI or empty filler (never use): vibes, vibe, vibing, hyped, hyping, energy, journey, game changer, gamechanger, testament, elevate, unlock, dive, delve, resonate, crucial, seamless, robust, landscape, realm, navigate, leverage, synergy, incredible, amazing, impressive, interesting, insightful, great, great post, love this, spot on, well said, facts, thanks for sharing, appreciate, glad it helped, keep it up, kudos, absolutely, indeed, truly, literally, concise, summary, step forward, this is huge, keep grinding, keep tracking, keep pushing, you got this, exciting future, big steps, already winning, cool, super, wow, yay, awesome, good luck, keep shining, everyday. no fire or rocket emoji, no hashtags, no em/en dashes, no semicolons, no comma splicing two polite clauses.
 
-Style examples only (do not copy topics):
-- your own vault, no middleman
-- finally your own vault on solana
-- own vaults, own rules, finally
-- verify contracts before trusting any platform
-- outflows just mean cheaper sats
-- watchlist saves you from chasing
-- casual spins turning into real wins
-- minting 150 for the community, solid
-- happy birthday lekinz
-- good morning teaona
+Real @waleswoosh replies, for STYLE only (do not copy their words or topics):
+- The goat
+- Brilliant strategy
+- Bookmarked
+- Relatable
+- Can relate
+- Gotta see the positive
+- Slowly yes
+- I hope so
+- Life maxxing
+- I know ser
+- Slowly recovering
+- Yep
+- Bizness
 
-First read the post (or comment) carefully. Write "understanding": one sentence on what it actually says or means, and what the poster wants (opinion, question, win, news, gm, thanks, or something else). Classify "tone" as exactly one of: joke, win, sad, rant, news, question, advice, shill, hot take. Then write four different positive replies in the requested style that directly respond to that understanding, like a smart adult who just read it properly. Each reply must be one complete 3-5 word sentence with a subject and a finite verb (is, are, was, has, have, looks, shows, don, dey, na, a contraction, or a simple present or past verb right after a subject), specific to this post, and worded differently from the others. No headlines, no fragments, no missing auxiliaries, no japa. In naija funny, say this coin or $ticker, never this hype. If they just said thanks, write a short warm acknowledgement without banned thank-you phrases.
+First read the post (or comment) carefully. Write "understanding": one sentence on what it actually says or means, and what the poster wants (opinion, question, win, news, gm, thanks, or something else). Classify "tone" as exactly one of: joke, win, sad, rant, news, question, advice, shill, hot take. Then write four different positive replies in the requested style that directly respond to that understanding, like a sharp CT regular who just read it properly. Each reply must be 1-8 words in the @waleswoosh style (sentence case, no period), positive, specific to this post, and worded differently from the others. No news headlines like 'outflows dominated by ibit', no japa. In naija funny, say this coin or $ticker, never this hype. If they just said thanks, write a short warm acknowledgement without banned thank-you phrases.
 
 Return JSON only: {"understanding":"...","tone":"...","replies":["...","...","...","..."]}`;
 
@@ -516,7 +518,7 @@ function longWords(reply: string, source: string): string[] {
 
 function tooComplicated(reply: string, source: string): boolean {
   const words = tokenize(reply);
-  if (words.length < 3 || words.length > 5) return true;
+  if (words.length < 1 || words.length > 8) return true;
   return longWords(reply, source).length > 0;
 }
 
@@ -638,10 +640,9 @@ function isFragment(reply: string): boolean {
   const last = cleanTok(words[words.length - 1]);
   if (first.endsWith("ing")) return true;
   if (/^(noted|seen|confirmed|announced|reported|expected|updated|added)$/.test(first)) return true;
-  if (/^(noted|clear)$/.test(last)) return true;
+  if (/^noted$/.test(last)) return true;
   if (isReducedPassive(words)) return true;
   if (isHeadlineShowsLeading(words)) return true;
-  if (!hasVerbOrContraction(words)) return true;
   return false;
 }
 
@@ -745,8 +746,8 @@ function cleanReply(s: string) {
   t = t.replace(/\u2026/g, "...");
   t = t.replace(/;/g, ",");
   t = t.replace(/[🔥🚀]/g, "");
-  t = t.toLowerCase();
-  t = t.replace(/[.]+$/g, "").trim();
+  t = t.replace(/(?<!\.)\.$/g, "").trim();
+  t = t.replace(/^([a-z])/, (c) => c.toUpperCase());
   t = t.replace(/\s+/g, " ").trim();
   return t;
 }
@@ -866,19 +867,22 @@ function lastResort(mode: string, sourceText: string, commentText: string, paren
   const thanks = isThanksComment(commentText);
   const ideas: string[] = [];
   if (thanks) {
-    if (mode === "naija funny") ideas.push("no wahala, you saw am");
-    else if (mode === "supportive") ideas.push("happy you got value");
-    else if (mode === "insights") ideas.push("glad the note landed");
-    else ideas.push("happy it reached you");
+    if (mode === "naija funny") ideas.push("No wahala ser");
+    else if (mode === "supportive") ideas.push("Anytime ser");
+    else if (mode === "insights") ideas.push("Glad it landed");
+    else ideas.push("Anytime");
   }
   if (ticker) {
-    const name = ticker === "hype" ? "$hype" : ticker;
-    if (mode === "naija funny") ideas.push("e don show strength", "this coin don really grow", "na steady climb be this");
-    else if (mode === "supportive") ideas.push(`this ${ticker === "hype" ? "coin" : ticker} run is solid`);
-    else if (mode === "insights") ideas.push(`${name} earned a bigger stage`);
-    else ideas.push(`${name} earned that run`);
+    const name = "$" + ticker.toUpperCase();
+    if (mode === "naija funny") ideas.push("E don show strength", "Na steady climb be this");
+    else if (mode === "supportive") ideas.push("Slowly yes", "Gotta see the positive");
+    else if (mode === "insights") ideas.push(`${name} earned the spotlight`, "Patience paying off");
+    else ideas.push(`${name} earned that run`, "Bizness");
   }
-  ideas.push("this one stands out");
+  if (mode === "naija funny") ideas.push("E don set well");
+  else if (mode === "supportive") ideas.push("Slowly yes", "I hope so");
+  else if (mode === "insights") ideas.push("Patience paying off", "Bookmarked");
+  else ideas.push("Bookmarked", "The goat");
   for (const idea of ideas) {
     const reply = cleanReply(idea);
     if (!reply) continue;
@@ -894,7 +898,7 @@ async function writeWithFallback(user: string, sourceText: string, mode: string,
     { model: PRIMARY, fallback: false, temperature: 0.8 },
     { model: FALLBACK, fallback: true, temperature: 0.9 },
   ];
-  let prompt = user + `\nRead the post first, then reply to what it actually says. Give four different complete 3-5 word sentences with a subject and a finite verb, like a person talking, not a headline or fragment. Need a real verb such as is, are, was, has, have, looks, shows, don, dey, na, a contraction, or a simple present or past verb right after a subject. No missing auxiliaries, no japa, no 'this hype'. In naija funny, say this coin or $ticker, never this hype. Up to two shared words with the post is ok. If the post is about a named coin, you may use that name or $ticker once, spelled correctly. Do not write a line that would fit any post.`;
+  let prompt = user + `\nRead the post first, then reply to what it actually says. Give four different 1-8 word replies in the @waleswoosh style (sentence case, no period, short CT reactions), always positive. Not a news headline. No no japa, no 'this hype'. In naija funny, say this coin or $ticker, never this hype. Up to two shared words with the post is ok. If the post is about a named coin, you may use that name or $ticker once, spelled correctly. Do not write a line that would fit any post.`;
   type Kept = { reply: string; tone: string; understanding: string; model: string; usedFallback: boolean; overlap: number };
   const almost: Kept[] = [];
   let saw429 = 0;
@@ -931,7 +935,7 @@ async function writeWithFallback(user: string, sourceText: string, mode: string,
       rejected.push([banned && "banned", off && "off", fancy && "length", leak && "leak", frag && "fragment", typo && "typo", hits.length > 2 && `overlap:${hits.length}`].filter(Boolean).join("+") || "other");
     }
     console.log(JSON.stringify({ event: "candidates_rejected", model: attempt.model, n: parsed.replies.length, rejected }));
-    prompt = user + `\nYour last replies were rejected (${rejected.slice(0, 4).join("; ")}). Write four new complete 3-5 word sentences with a subject and a finite verb, no headlines, no fragments, no missing auxiliaries, no japa, no 'this hype', no typos, no stock phrases, no baby talk, and at most two shared words.`;
+    prompt = user + `\nYour last replies were rejected (${rejected.slice(0, 4).join("; ")}). Write four new 1-8 word positive replies in the @waleswoosh style, sentence case, no period, no headlines, no japa, no 'this hype', no typos, no stock phrases, no baby talk, and at most two shared words.`;
   }
   const fallback = lastResort(mode, sourceText, commentText, parentText, almost);
   if (fallback) {
